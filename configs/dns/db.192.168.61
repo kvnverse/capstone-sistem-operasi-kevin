@@ -1,0 +1,12 @@
+$TTL    604800
+@       IN      SOA     ns.kevin16178.local. admin.kevin16178.local. (
+                              2025092401 ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns.kevin16178.local.
+78      IN      PTR     kevin16178.local.
+78      IN      PTR     www.kevin16178.local.
+1       IN      PTR     host.kevin16178.local.

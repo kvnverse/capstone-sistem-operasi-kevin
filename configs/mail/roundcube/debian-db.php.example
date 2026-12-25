@@ -1,0 +1,12 @@
+<?php
+##
+## database access settings in php format (CONTOH - sanitized)
+## Salin ke /etc/roundcube/debian-db.php lalu isi kredensial asli di server.
+##
+$dbuser='roundcube';
+$dbpass='CHANGE_ME_ROUNDCUBE_DB_PASSWORD';
+$basepath='';
+$dbname='roundcube';
+$dbserver='localhost';
+$dbport='3306';
+$dbtype='mysql';

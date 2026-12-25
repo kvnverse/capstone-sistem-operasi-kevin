@@ -1,0 +1,29 @@
+﻿kevin@srv-kevin16178:~$ systemctl is-active apache2 mariadb
+active
+active
+
+kevin@srv-kevin16178:~$ sudo stat -c '%a %U:%G %n' /var/www/kevin16178.local/config.php /var/www/admin.kevin16178.local/admin.php /var/www/kevin16178.local/index.php
+640 root:www-data /var/www/kevin16178.local/config.php
+755 www-data:www-data /var/www/admin.kevin16178.local/admin.php
+644 www-data:www-data /var/www/kevin16178.local/index.php
+
+kevin@srv-kevin16178:~$ sudo -u www-data test -r /var/www/kevin16178.local/config.php && echo 'config.php dapat dibaca www-data: YA'
+config.php dapat dibaca www-data: YA
+
+kevin@srv-kevin16178:~$ sudo -u nobody test -r /var/www/kevin16178.local/config.php || echo 'config.php tidak dapat dibaca user lain (nobody): YA'
+config.php tidak dapat dibaca user lain (nobody): YA
+
+kevin@srv-kevin16178:~$ sudo php -l /var/www/kevin16178.local/config.php; sudo php -l /var/www/admin.kevin16178.local/admin.php
+No syntax errors detected in /var/www/kevin16178.local/config.php
+No syntax errors detected in /var/www/admin.kevin16178.local/admin.php
+
+kevin@srv-kevin16178:~$ sudo mysql -N -e 'SELECT COUNT(*) AS jumlah_baris_bukutamu FROM db_kevin16178.bukutamu;'
+6
+
+
+PS C:\Users\kevin> curl.exe -s -o NUL -w "HTTP admin.kevin16178.local/admin.php -> %{http_code}`n" http://admin.kevin16178.local/admin.php
+HTTP admin.kevin16178.local/admin.php -> 200
+PS C:\Users\kevin> curl.exe -s -o NUL -w "HTTP kevin16178.local -> %{http_code}`n" http://kevin16178.local/
+HTTP kevin16178.local -> 200
+PS C:\Users\kevin> curl.exe -s -o NUL -w "HTTP mail.kevin16178.local -> %{http_code}`n" http://mail.kevin16178.local/
+HTTP mail.kevin16178.local -> 200

@@ -1,0 +1,65 @@
+﻿kevin@srv-kevin16178:~$ systemctl --version | head -1; systemctl is-active cron
+systemd 259 (259.5-0ubuntu3.4)
+active
+
+kevin@srv-kevin16178:~$ cat /etc/cron.d/db-backup-kevin16178
+# Backup harian database aplikasi UTS - Capstone Sistem Operasi Tahap 2
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * * root /usr/local/bin/backup-db.sh >> /var/log/db-backup.log 2>&1
+
+kevin@srv-kevin16178:~$ sudo crontab -lu kevin
+no crontab for kevin
+
+kevin@srv-kevin16178:~$ cat /usr/local/bin/backup-db.sh
+#!/bin/bash
+# backup-db.sh - backup harian db_kevin16178 (Capstone Sistem Operasi Tahap 2)
+# Dijadwalkan oleh /etc/cron.d/db-backup-kevin16178 (root, 02:00 harian)
+set -euo pipefail
+BACKUP_DIR="/home/kevin/backup"
+CRED_FILE="/etc/mysql/capstone-backup.cnf"
+STAMP="$(date +%Y%m%d_%H%M)"
+OUT="$BACKUP_DIR/db_kevin16178_${STAMP}.sql"
+mkdir -p "$BACKUP_DIR"
+mysqldump --defaults-extra-file="$CRED_FILE" --single-transaction --routines --triggers db_kevin16178 > "$OUT"
+chmod 640 "$OUT"
+ln -sfn "$(basename "$OUT")" "$BACKUP_DIR/latest.sql"
+# Retensi: simpan 14 berkas backup terbaru
+ls -1t "$BACKUP_DIR"/db_kevin16178_*.sql | tail -n +15 | xargs -r rm -f --
+echo "[$(date '+%F %T')] backup OK: $OUT ($(du -h "$OUT" | cut -f1))"
+
+kevin@srv-kevin16178:~$ sudo sed 's/^password=.*/password=********/' /etc/mysql/capstone-backup.cnf
+# Kredensial backup db_kevin16178 - hanya dapat dibaca root (chmod 600)
+[client]
+host=localhost
+user=app_kevin
+password=********
+
+kevin@srv-kevin16178:~$ sudo stat -c '%a %U:%G %n' /etc/mysql/capstone-backup.cnf /usr/local/bin/backup-db.sh /etc/cron.d/db-backup-kevin16178 /home/kevin/backup /home/kevin/backup/latest.sql
+600 root:root /etc/mysql/capstone-backup.cnf
+755 root:root /usr/local/bin/backup-db.sh
+644 root:root /etc/cron.d/db-backup-kevin16178
+750 root:root /home/kevin/backup
+777 root:root /home/kevin/backup/latest.sql
+
+kevin@srv-kevin16178:~$ sudo ls -l /home/kevin/backup/
+total 36
+-rw-r----- 1 root root 2838 Oct  6 08:41 db_kevin16178_20261006_0841.sql
+-rw-r----- 1 root root 2838 Oct  6 08:42 db_kevin16178_20261006_0842.sql
+-rw-r----- 1 root root 3143 Oct 12 04:54 db_kevin16178_20261012_0454.sql
+-rw-r----- 1 root root 3143 Dec 24 02:59 db_kevin16178_20261224_0259.sql
+-rw-r----- 1 root root 3199 Dec 25 01:51 db_kevin16178_20261225_0151.sql
+-rw-r----- 1 root root 3199 Dec 25 01:52 db_kevin16178_20261225_0152.sql
+-rw-r----- 1 root root 3199 Dec 25 01:54 db_kevin16178_20261225_0154.sql
+-rw-r----- 1 root root 3199 Dec 25 01:55 db_kevin16178_20261225_0155.sql
+-rw-r----- 1 root root 3199 Dec 25 01:56 db_kevin16178_20261225_0156.sql
+lrwxrwxrwx 1 root root   31 Dec 25 01:56 latest.sql -> db_kevin16178_20261225_0156.sql
+
+kevin@srv-kevin16178:~$ sudo tail -n 8 /var/log/db-backup.log
+[2026-12-25 01:54:01] backup OK: /home/kevin/backup/db_kevin16178_20261225_0154.sql (4.0K)
+[2026-12-25 01:55:02] backup OK: /home/kevin/backup/db_kevin16178_20261225_0155.sql (4.0K)
+[2026-12-25 01:56:02] backup OK: /home/kevin/backup/db_kevin16178_20261225_0156.sql (4.0K)
+
+kevin@srv-kevin16178:~$ sudo mysql -N -e 'SELECT COUNT(*) FROM db_kevin16178.bukutamu;'
+6
+

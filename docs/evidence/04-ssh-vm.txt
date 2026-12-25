@@ -1,0 +1,40 @@
+﻿kevin@srv-kevin16178:~$ systemctl is-active ssh
+active
+
+kevin@srv-kevin16178:~$ sudo sshd -T | grep -E '^(passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|permitrootlogin|permitemptypasswords|maxauthtries) '
+maxauthtries 6
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication no
+kbdinteractiveauthentication no
+permitemptypasswords no
+
+kevin@srv-kevin16178:~$ sudo grep -vE '^\s*(#|$)' /etc/ssh/sshd_config
+Include /etc/ssh/sshd_config.d/*.conf
+PermitRootLogin no
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM yes
+X11Forwarding yes
+PrintMotd no
+AcceptEnv LANG LC_* COLORTERM NO_COLOR
+Subsystem	sftp	/usr/lib/openssh/sftp-server
+
+kevin@srv-kevin16178:~$ sudo cat /etc/ssh/sshd_config.d/50-cloud-init.conf
+PasswordAuthentication no
+
+kevin@srv-kevin16178:~$ ls -l /home/kevin/.ssh/authorized_keys
+-rw------- 1 kevin kevin 182 Dec 24 02:53 /home/kevin/.ssh/authorized_keys
+
+kevin@srv-kevin16178:~$ ssh-keygen -lf /home/kevin/.ssh/authorized_keys
+256 SHA256:CdHBgpNi3FRuNCCZF6T98ku61dycm76XfnxW6rI6wuI kevin-uts (ED25519)
+256 SHA256:stDisH+XcBN8qybJO3emwV99ODGj2LqDtoKxDfMKmSg kevin-uts (ED25519)
+
+kevin@srv-kevin16178:~$ sudo journalctl -u ssh -n 5 --no-pager
+Dec 25 01:57:48 srv-kevin16178 sshd-session[5527]: Accepted publickey for kevin from 192.168.61.1 port 64566 ssh2: ED25519 SHA256:stDisH+XcBN8qybJO3emwV99ODGj2LqDtoKxDfMKmSg
+Dec 25 01:57:48 srv-kevin16178 sshd-session[5527]: pam_unix(sshd:session): session opened for user kevin(uid=1000) by kevin(uid=0)
+Dec 25 01:57:48 srv-kevin16178 sshd-session[5527]: pam_unix(sshd:session): session closed for user kevin
+Dec 25 01:57:57 srv-kevin16178 sshd-session[5630]: Accepted publickey for kevin from 192.168.61.1 port 64568 ssh2: ED25519 SHA256:stDisH+XcBN8qybJO3emwV99ODGj2LqDtoKxDfMKmSg
+Dec 25 01:57:57 srv-kevin16178 sshd-session[5630]: pam_unix(sshd:session): session opened for user kevin(uid=1000) by kevin(uid=0)
+

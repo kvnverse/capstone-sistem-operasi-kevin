@@ -1,0 +1,5 @@
+# Kredensial backup db_kevin16178 - hanya dapat dibaca root (chmod 600)
+[client]
+host=localhost
+user=app_kevin
+password=CHANGE_ME_DB_PASSWORD

@@ -1,0 +1,144 @@
+﻿kevin@srv-kevin16178:~$ systemctl is-active fail2ban
+active
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client --version | head -1
+Fail2Ban v1.1.0
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status
+Status
+|- Number of jail:	2
+`- Jail list:	sshd, vsftpd
+
+kevin@srv-kevin16178:~$ cat /etc/fail2ban/jail.local
+[DEFAULT]
+bantime = 10m
+findtime = 10m
+maxretry = 5
+ignoreip = 127.0.0.1/8 192.168.61.1
+[sshd]
+enabled = true
+[vsftpd]
+enabled = true
+
+kevin@srv-kevin16178:~$ cat /etc/fail2ban/jail.d/defaults-debian.conf
+[DEFAULT]
+banaction = nftables
+banaction_allports = nftables[type=allports]
+
+[sshd]
+backend = systemd
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
+enabled = true
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client get sshd bantime; sudo fail2ban-client get sshd findtime; sudo fail2ban-client get sshd maxretry; sudo fail2ban-client get sshd actions
+600
+600
+5
+The jail sshd has the following actions:
+nftables
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	1
+   `- Banned IP list:	
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status vsftpd
+Status for the jail: vsftpd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- File list:	/var/log/vsftpd.log
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	1
+   `- Banned IP list:	
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client set sshd banip 203.0.113.50
+1
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client set vsftpd banip 203.0.113.50
+1
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	1
+   |- Total banned:	2
+   `- Banned IP list:	203.0.113.50
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status vsftpd
+Status for the jail: vsftpd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- File list:	/var/log/vsftpd.log
+`- Actions
+   |- Currently banned:	1
+   |- Total banned:	2
+   `- Banned IP list:	203.0.113.50
+
+kevin@srv-kevin16178:~$ sudo nft list table inet f2b-table
+table inet f2b-table {
+	set addr-set-sshd {
+		type ipv4_addr
+		elements = { 203.0.113.50 }
+	}
+
+	set addr-set-vsftpd {
+		type ipv4_addr
+		elements = { 203.0.113.50 }
+	}
+
+	chain f2b-chain {
+		type filter hook input priority filter - 1; policy accept;
+		tcp dport 22 ip saddr @addr-set-sshd reject with icmp port-unreachable
+		tcp dport { 20, 21, 989, 990 } ip saddr @addr-set-vsftpd reject with icmp port-unreachable
+	}
+}
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client set sshd unbanip 203.0.113.50
+1
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client set vsftpd unbanip 203.0.113.50
+1
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	2
+   `- Banned IP list:	
+
+kevin@srv-kevin16178:~$ sudo fail2ban-client status vsftpd
+Status for the jail: vsftpd
+|- Filter
+|  |- Currently failed:	0
+|  |- Total failed:	0
+|  `- File list:	/var/log/vsftpd.log
+`- Actions
+   |- Currently banned:	0
+   |- Total banned:	2
+   `- Banned IP list:	
+
+kevin@srv-kevin16178:~$ sudo tail -n 6 /var/log/fail2ban.log
+2026-12-25 01:53:20,100 fail2ban.actions        [1094]: NOTICE  [sshd] Unban 203.0.113.50
+2026-12-25 01:53:20,203 fail2ban.actions        [1094]: NOTICE  [vsftpd] Unban 203.0.113.50
+2026-12-25 01:57:35,986 fail2ban.actions        [1094]: NOTICE  [sshd] Ban 203.0.113.50
+2026-12-25 01:57:36,085 fail2ban.actions        [1094]: NOTICE  [vsftpd] Ban 203.0.113.50
+2026-12-25 01:57:36,385 fail2ban.actions        [1094]: NOTICE  [sshd] Unban 203.0.113.50
+2026-12-25 01:57:36,484 fail2ban.actions        [1094]: NOTICE  [vsftpd] Unban 203.0.113.50
+

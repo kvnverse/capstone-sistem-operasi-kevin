@@ -1,0 +1,4 @@
+# Backup harian database aplikasi UTS - Capstone Sistem Operasi Tahap 2
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 2 * * * root /usr/local/bin/backup-db.sh >> /var/log/db-backup.log 2>&1

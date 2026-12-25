@@ -1,0 +1,14 @@
+//
+// Do any local configuration here
+//
+zone "kevin16178.local" {
+    type master;
+    file "/etc/bind/db.kevin16178.local";
+    allow-update { none; };
+};
+
+zone "61.168.192.in-addr.arpa" {
+    type master;
+    file "/etc/bind/db.192.168.61";
+    allow-update { none; };
+};

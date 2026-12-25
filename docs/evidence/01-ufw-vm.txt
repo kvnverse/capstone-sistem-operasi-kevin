@@ -1,0 +1,77 @@
+﻿kevin@srv-kevin16178:~$ systemctl is-active ufw
+active
+
+kevin@srv-kevin16178:~$ sudo ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                  
+53                         ALLOW IN    Anywhere                  
+80/tcp                     ALLOW IN    Anywhere                  
+21/tcp                     ALLOW IN    Anywhere                  
+40000:40100/tcp            ALLOW IN    Anywhere                  
+25/tcp                     ALLOW IN    Anywhere                  
+143/tcp                    ALLOW IN    Anywhere                  
+22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+53 (v6)                    ALLOW IN    Anywhere (v6)             
+80/tcp (v6)                ALLOW IN    Anywhere (v6)             
+21/tcp (v6)                ALLOW IN    Anywhere (v6)             
+40000:40100/tcp (v6)       ALLOW IN    Anywhere (v6)             
+25/tcp (v6)                ALLOW IN    Anywhere (v6)             
+143/tcp (v6)               ALLOW IN    Anywhere (v6)             
+
+
+kevin@srv-kevin16178:~$ sudo ufw status numbered
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                  
+[ 2] 53                         ALLOW IN    Anywhere                  
+[ 3] 80/tcp                     ALLOW IN    Anywhere                  
+[ 4] 21/tcp                     ALLOW IN    Anywhere                  
+[ 5] 40000:40100/tcp            ALLOW IN    Anywhere                  
+[ 6] 25/tcp                     ALLOW IN    Anywhere                  
+[ 7] 143/tcp                    ALLOW IN    Anywhere                  
+[ 8] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[ 9] 53 (v6)                    ALLOW IN    Anywhere (v6)             
+[10] 80/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[11] 21/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[12] 40000:40100/tcp (v6)       ALLOW IN    Anywhere (v6)             
+[13] 25/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[14] 143/tcp (v6)               ALLOW IN    Anywhere (v6)             
+
+
+kevin@srv-kevin16178:~$ sudo ufw show added
+Added user rules (see 'ufw status' for running firewall):
+ufw allow 22/tcp
+ufw allow 53
+ufw allow 80/tcp
+ufw allow 21/tcp
+ufw allow 40000:40100/tcp
+ufw allow 25/tcp
+ufw allow 143/tcp
+
+kevin@srv-kevin16178:~$ sudo grep -E '^ENABLED=' /etc/ufw/ufw.conf
+ENABLED=yes
+
+kevin@srv-kevin16178:~$ sudo grep -E '^(DEFAULT_INPUT_POLICY|DEFAULT_OUTPUT_POLICY|DEFAULT_FORWARD_POLICY|IPV6)=' /etc/default/ufw
+IPV6=yes
+DEFAULT_INPUT_POLICY="DROP"
+DEFAULT_OUTPUT_POLICY="ACCEPT"
+DEFAULT_FORWARD_POLICY="DROP"
+
+kevin@srv-kevin16178:~$ ss -ltn | grep -E ':(143|993|3306)\b'
+LISTEN 0      100          0.0.0.0:993       0.0.0.0:*   
+LISTEN 0      80         127.0.0.1:3306      0.0.0.0:*   
+LISTEN 0      100          0.0.0.0:143       0.0.0.0:*   
+LISTEN 0      100             [::]:993          [::]:*   
+LISTEN 0      100             [::]:143          [::]:*   
+
+kevin@srv-kevin16178:~$ sudo ufw --version | head -1
+ufw 0.36.2
+

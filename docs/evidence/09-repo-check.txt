@@ -1,0 +1,71 @@
+﻿PS C:\Kuliah\Sistem Operasi\capstone_part2\repo> python tools/scan_repo.py
+
+=== Daftar berkas dalam repositori (di luar .git) ===
+.gitignore
+README.md
+configs/database/50-server.cnf
+configs/database/capstone-backup.cnf.example
+configs/database/db-backup-kevin16178.cron
+configs/database/schema-bukutamu.sql
+configs/dns/db.192.168.61
+configs/dns/db.kevin16178.local
+configs/dns/named.conf.local
+configs/dns/named.conf.options
+configs/fail2ban/jail.d/defaults-debian.conf
+configs/fail2ban/jail.local
+configs/firewall/default-ufw
+configs/firewall/ufw-rules.txt
+configs/firewall/ufw.conf
+configs/firewall/user.rules
+configs/firewall/user6.rules
+configs/ftp/vsftpd.conf
+configs/mail/dovecot/10-auth.conf
+configs/mail/dovecot/10-mail.conf
+configs/mail/dovecot/dovecot.conf
+configs/mail/postfix/main.cf
+configs/mail/roundcube/config.inc.php
+configs/mail/roundcube/debian-db.php.example
+configs/ssh/sshd_config
+configs/ssh/sshd_config.d/50-cloud-init.conf
+configs/web/apache2/ports.conf
+configs/web/apache2/sites-available/admin.kevin16178.local.conf
+configs/web/apache2/sites-available/kevin16178.local.conf
+configs/web/apache2/sites-available/mail.kevin16178.local.conf
+configs/web/app/admin.php
+configs/web/app/config.php.example
+configs/web/app/index.php
+docs/ARSITEKTUR.md
+docs/RUNBOOK.md
+docs/diagram-arsitektur.png
+docs/evidence/01-ufw-vm.txt
+docs/evidence/02-ufw-host.txt
+docs/evidence/03-fail2ban.txt
+docs/evidence/04-ssh-vm.txt
+docs/evidence/05-ssh-host.txt
+docs/evidence/06-backup.txt
+docs/evidence/07-restore.txt
+docs/evidence/08-app-hardening.txt
+docs/evidence/09-repo-check.txt
+scripts/backup-db.sh
+tools/scan_repo.py
+TOTAL: 47 berkas
+
+=== 1. Berkas rahasia yang TIDAK boleh ada ===
+Ditemukan: TIDAK ADA
+
+=== 2. Pindai kredensial & kunci privat asli ===
+Total temuan: 0
+
+=== 3. Placeholder kredensial (disamarkan) ===
+  configs/web/app/config.php.example:7: $pass = "CHANGE_ME_DB_PASSWORD"; // password asli tidak diunggah ke repositori
+  configs/web/app/admin.php:11: define('ADMIN_PASS', 'CHANGE_ME_ADMIN_PASSWORD'); // password asli tidak diunggah ke repositori
+  configs/web/app/admin.php:10: define('ADMIN_USER', 'admin');
+  configs/mail/roundcube/config.inc.php:52: $config['des_key'] = 'CHANGE_ME_24_CHAR_RANDOM_KEY'; // des_key asli tidak diunggah ke repositori
+  configs/mail/roundcube/debian-db.php.example:6: $dbuser='roundcube';
+  configs/mail/roundcube/debian-db.php.example:7: $dbpass='CHANGE_ME_ROUNDCUBE_DB_PASSWORD';
+  configs/database/capstone-backup.cnf.example:5: password=CHANGE_ME_DB_PASSWORD
+
+=== 4. Kesimpulan ===
+Tidak ditemukan password asli, des_key asli, private key, authorized_keys, ataupun dump data di repositori.
+Kredensial asli hanya disimpan di server (di luar repositori).
+

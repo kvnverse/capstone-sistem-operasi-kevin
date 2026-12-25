@@ -1,0 +1,12 @@
+﻿PS C:\Users\kevin> ssh -i "$env:USERPROFILE\.ssh\id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes kevin@kevin16178.local "whoami; hostname; echo KEY_LOGIN_OK"
+kevin
+srv-kevin16178
+KEY_LOGIN_OK
+
+PS C:\Users\kevin> ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password -o BatchMode=yes -o NumberOfPasswordPrompts=0 kevin@kevin16178.local exit
+kevin@kevin16178.local: Permission denied (publickey).
+(exit code: 255)
+
+PS C:\Users\kevin> ssh -i "$env:USERPROFILE\.ssh\id_ed25519" -o IdentitiesOnly=yes -o BatchMode=yes root@kevin16178.local exit
+root@kevin16178.local: Permission denied (publickey).
+(exit code: 255)

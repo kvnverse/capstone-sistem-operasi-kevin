@@ -1,0 +1,13 @@
+options {
+    directory "/var/cache/bind";
+    recursion yes;
+    allow-query { 192.168.61.0/24; localhost; };
+    allow-recursion { 192.168.61.0/24; localhost; };
+    listen-on { 127.0.0.1; 192.168.61.78; };
+    listen-on-v6 { none; };
+    forwarders {
+        8.8.8.8;
+        1.1.1.1;
+    };
+    dnssec-validation auto;
+};

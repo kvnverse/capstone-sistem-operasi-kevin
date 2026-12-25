@@ -1,0 +1,24 @@
+# Aturan UFW yang diterapkan di srv-kevin16178 (ringkasan `sudo ufw status numbered`)
+# Sumber: /etc/ufw/user.rules (IPv4) & /etc/ufw/user6.rules (IPv6)
+# Default policy: deny incoming, allow outgoing, disabled routed
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere
+[ 2] 53                         ALLOW IN    Anywhere
+[ 3] 80/tcp                     ALLOW IN    Anywhere
+[ 4] 21/tcp                     ALLOW IN    Anywhere
+[ 5] 40000:40100/tcp            ALLOW IN    Anywhere
+[ 6] 25/tcp                     ALLOW IN    Anywhere
+[ 7] 143/tcp                    ALLOW IN    Anywhere
+
+# Catatan:
+# - Port 22  : SSH (hanya autentikasi SSH key; password dinonaktifkan)
+# - Port 53  : DNS BIND9 (TCP/UDP) untuk klien di jaringan Host-Only
+# - Port 80  : Apache2 (3 VirtualHost: kevin16178.local, admin.kevin16178.local, mail.kevin16178.local)
+# - Port 21  : vsftpd kontrol FTP
+# - 40000-40100 : rentang port data pasif vsftpd
+# - Port 25  : Postfix SMTP (domain internal kevin16178.local)
+# - Port 143 : Dovecot IMAP (dipakai Roundcube di localhost; klien IMAP Host-Only)
+# Port lain yang listen di VM (993/995/110 Dovecot, 3306 MariaDB lokal) sengaja TIDAK dibuka.

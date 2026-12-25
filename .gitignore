@@ -1,0 +1,27 @@
+# Rahasia & kredensial - JANGAN pernah di-commit
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+.env
+id_rsa*
+id_ed25519*
+authorized_keys
+known_hosts
+
+# Berkas backup database (berisi data) tidak masuk repositori
+*.sql
+*.sql.gz
+!configs/database/schema-bukutamu.sql
+
+# Berkas konfigurasi berisi kredensial asli (gunakan versi *.example)
+configs/database/capstone-backup.cnf
+configs/mail/roundcube/debian-db.php
+configs/web/app/config.php
+
+# Sampah editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*~

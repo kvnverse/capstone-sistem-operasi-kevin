@@ -1,0 +1,9 @@
+﻿PS C:\Users\kevin> curl.exe -s -o NUL -w "HTTP admin.kevin16178.local/admin.php -> %{http_code}`n" http://admin.kevin16178.local/admin.php
+HTTP admin.kevin16178.local/admin.php -> 200
+
+PS C:\Users\kevin> foreach ($p in 22,80,143,993,3306) { $c = New-Object Net.Sockets.TcpClient; $ok = $c.ConnectAsync('192.168.61.78', $p).Wait(2500); '{0,5}/tcp  {1}' -f $p, $(if ($ok -and $c.Connected) {'TERBUKA'} else {'TERTUTUP / DIBLOKIR'}); $c.Close() }
+   22/tcp  TERBUKA
+   80/tcp  TERBUKA
+  143/tcp  TERBUKA
+  993/tcp  TERTUTUP / DIBLOKIR
+ 3306/tcp  TERTUTUP / DIBLOKIR

@@ -1,0 +1,38 @@
+﻿kevin@srv-kevin16178:~$ sudo readlink -f /home/kevin/backup/latest.sql
+/home/kevin/backup/db_kevin16178_20261225_0156.sql
+
+kevin@srv-kevin16178:~$ sudo mysql -N -e 'SELECT COUNT(*) AS baris_db_asli FROM db_kevin16178.bukutamu;'
+6
+
+kevin@srv-kevin16178:~$ sudo mysql -e 'DROP DATABASE IF EXISTS db_kevin16178_restore; CREATE DATABASE db_kevin16178_restore;'
+
+kevin@srv-kevin16178:~$ sudo bash -c 'mysql db_kevin16178_restore < /home/kevin/backup/latest.sql'
+
+kevin@srv-kevin16178:~$ sudo mysql -e 'SELECT COUNT(*) AS baris_restore FROM db_kevin16178_restore.bukutamu; CHECKSUM TABLE db_kevin16178.bukutamu, db_kevin16178_restore.bukutamu;'
+baris_restore
+6
+Table	Checksum
+db_kevin16178.bukutamu	3547097400
+db_kevin16178_restore.bukutamu	3547097400
+
+kevin@srv-kevin16178:~$ sudo mysql -e 'DELETE FROM db_kevin16178_restore.bukutamu WHERE id=6; SELECT COUNT(*) AS setelah_hapus FROM db_kevin16178_restore.bukutamu;'
+setelah_hapus
+5
+
+kevin@srv-kevin16178:~$ sudo bash -c 'mysql db_kevin16178_restore < /home/kevin/backup/latest.sql'
+
+kevin@srv-kevin16178:~$ sudo mysql -e 'SELECT COUNT(*) AS setelah_restore_ulang FROM db_kevin16178_restore.bukutamu; CHECKSUM TABLE db_kevin16178.bukutamu, db_kevin16178_restore.bukutamu;'
+setelah_restore_ulang
+6
+Table	Checksum
+db_kevin16178.bukutamu	3547097400
+db_kevin16178_restore.bukutamu	3547097400
+
+kevin@srv-kevin16178:~$ sudo mysql -e 'DROP DATABASE db_kevin16178_restore;'
+
+kevin@srv-kevin16178:~$ sudo mysql -N -e 'SELECT COUNT(*) AS baris_db_asli FROM db_kevin16178.bukutamu;'
+6
+
+kevin@srv-kevin16178:~$ sudo mysql -N -e 'SHOW DATABASES LIKE "db_kevin16178%";'
+db_kevin16178
+
